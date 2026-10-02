@@ -1,1 +1,28 @@
 @import "tailwindcss";
+
+:root {
+  --ink: #0f172a;
+  --line: #dbe2ea;
+  --lime: #bef264;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #f8fafc;
+}
+
+::selection {
+  background: #bef264;
+  color: #0f172a;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  outline-offset: 3px;
+}

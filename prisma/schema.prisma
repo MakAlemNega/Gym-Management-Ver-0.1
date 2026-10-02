@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+  MEMBER
+}
+
+enum MembershipStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum BookingStatus {
+  BOOKED
+  CANCELLED
+}
+
+model Profile {
+  id          String       @id @default(cuid())
+  clerkUserId String       @unique
+  name        String
+  email       String       @unique
+  phone       String?
+  role        Role         @default(MEMBER)
+  active      Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  memberships Membership[]
+  bookings    Booking[]
+}
+
+model Membership {
+  id             String           @id @default(cuid())
+  memberId       String
+  membershipType String
+  startDate      DateTime
+  endDate        DateTime
+  status         MembershipStatus @default(ACTIVE)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  member         Profile          @relation(fields: [memberId], references: [id], onDelete: Restrict)
+
+  @@index([memberId, status])
+}
+
+model GymClass {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  trainer     String
+  date        DateTime
+  startTime   String
+  endTime     String
+  capacity    Int
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  bookings    Booking[]
+
+  @@index([date])
+}
+
+model Booking {
+  id        String        @id @default(cuid())
+  memberId  String
+  classId   String
+  status    BookingStatus @default(BOOKED)
+  createdAt DateTime      @default(now())
+  member    Profile       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  gymClass  GymClass      @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, classId])
+  @@index([classId, status])
+}
