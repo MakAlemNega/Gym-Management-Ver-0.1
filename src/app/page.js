@@ -2,6 +2,8 @@ import Image from "next/image";
 
 export default function Home() {
   return (
-    <h1>Hello</h1>
-  );
+    <div>
+      <h1>Welcome to the asdf gym</h1>
+    </div>
+  )
 }
